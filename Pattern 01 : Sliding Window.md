@@ -928,3 +928,823 @@ public class CharacterReplacement {
 - If replacements needed are greater than `K`, shrink the window.
 - Do not decrease `maxRepeatLetterCount` while shrinking.
 - This is a **variable-size sliding window** problem.
+
+
+
+## 9. Longest Subarray with Ones after Replacement (Hard)
+
+**Problem:** [LeetCode - Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/)
+
+### Problem Statement
+
+Given an array containing `0`s and `1`s, you are allowed to replace at most `K` zeros with ones.
+
+Find the **length of the longest contiguous subarray** containing all `1`s after replacement.
+
+### Approach: Sliding Window
+
+- Use `windowStart` to track the beginning of the window.
+- Expand the window by moving `windowEnd`.
+- Count the number of `1`s in the current window using `maxOnesCount`.
+- Calculate the number of zeros in the window:
+
+  `windowSize - maxOnesCount`
+
+- If the number of zeros is greater than `K`, shrink the window from the left.
+- Update `maxLength` with the current window size.
+
+**Important:** We do not need to decrease `maxOnesCount` when shrinking the window. It represents the maximum number of ones seen in any window so far. This allows us to maintain an efficient sliding window.
+
+### Java Solution
+
+```java
+public class MaxConsecutiveOnes {
+
+    public static int lengthOfLongestSubstring(int[] arr, int k) {
+
+        int windowStart = 0;       // Starting index of the window
+        int maxLength = 0;         // Longest valid window length
+        int maxOnesCount = 0;      // Maximum number of ones seen so far
+
+        // Expand the sliding window one element at a time
+        for (int windowEnd = 0; windowEnd < arr.length; windowEnd++) {
+
+            // If the current element is 1, increase the ones count
+            if (arr[windowEnd] == 1) {
+                maxOnesCount++;
+            }
+
+            // Calculate the current window size
+            int windowSize = windowEnd - windowStart + 1;
+
+            // Calculate the number of zeros that need replacement
+            int zerosToReplace = windowSize - maxOnesCount;
+
+            // If zeros exceed k, shrink the window
+            if (zerosToReplace > k) {
+
+                // Move the window's starting position forward
+                windowStart++;
+            }
+
+            // Update the longest window length
+            maxLength = Math.max(
+                maxLength,
+                windowEnd - windowStart + 1
+            );
+        }
+
+        return maxLength; // Return the longest subarray length
+    }
+
+    public static void main(String[] args) {
+
+        System.out.println(lengthOfLongestSubstring(
+            new int[]{0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1}, 2
+        )); // 6
+
+        System.out.println(lengthOfLongestSubstring(
+            new int[]{0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1}, 3
+        )); // 9
+    }
+}
+```
+
+### Output
+
+```text
+6
+9
+```
+
+### Example Explanation
+
+**Input:** `arr = [0,1,1,0,0,0,1,1,0,1,1], k = 2`
+
+- Replace two zeros with ones.
+- The longest possible subarray has length `6`.
+- Output = `6`.
+
+**Input:** `arr = [0,1,0,0,1,1,0,1,1,0,0,1,1], k = 3`
+
+- Replace three zeros with ones.
+- The longest possible subarray has length `9`.
+- Output = `9`.
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(N)` — Each array element is processed once.
+- **Space Complexity:** `O(1)` — Only a few variables are used.
+
+### Remember
+
+- Count the number of `1`s using `maxOnesCount`.
+- Zeros to replace = `windowSize - maxOnesCount`.
+- If zeros to replace are greater than `K`, shrink the window.
+- No HashMap is needed because the array contains only `0`s and `1`s.
+- This is a **variable-size sliding window** problem.
+
+
+
+
+## 10. Permutation in a String (Hard)
+
+**Problem:** [LeetCode - Permutation in String](https://leetcode.com/problems/permutation-in-string/)
+
+### Problem Statement
+
+Given a string and a pattern, find out if the **string contains any permutation of the pattern**.
+
+A permutation is a rearrangement of the characters of a string.
+
+For example, `"abc"` has six permutations:
+
+- `abc`
+- `acb`
+- `bac`
+- `bca`
+- `cab`
+- `cba`
+
+### Approach: Sliding Window + HashMap
+
+- Create a `HashMap` to store the frequency of each character in the pattern.
+- Use a sliding window whose size is equal to the pattern length.
+- Expand the window by moving `windowEnd`.
+- If the current character exists in the HashMap, decrease its frequency.
+- When a character's frequency becomes zero, increase `matched`.
+- If `matched` equals the number of distinct characters in the pattern, a permutation is found.
+- Once the window reaches the pattern length, remove the leftmost character and restore its frequency in the HashMap if it belongs to the pattern.
+- Return `true` if a permutation is found; otherwise, return `false`.
+
+### Java Solution
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class PermutationInString {
+
+    public static boolean findPermutation(String str, String pattern) {
+
+        int windowStart = 0; // Starting index of the sliding window
+        int matched = 0;     // Number of characters completely matched
+
+        // Stores the frequency of each character in the pattern
+        Map<Character, Integer> charFrequency = new HashMap<>();
+
+        // Build the frequency map for the pattern
+        for (int i = 0; i < pattern.length(); i++) {
+
+            char ch = pattern.charAt(i);
+
+            // Increase the character's frequency
+            charFrequency.put(
+                ch,
+                charFrequency.getOrDefault(ch, 0) + 1
+            );
+        }
+
+        // Number of distinct characters in the pattern
+        int requiredMatches = charFrequency.size();
+
+        // Expand the sliding window
+        for (int windowEnd = 0; windowEnd < str.length(); windowEnd++) {
+
+            char endChar = str.charAt(windowEnd); // Current character
+
+            // Check if the character belongs to the pattern
+            if (charFrequency.containsKey(endChar)) {
+
+                // Decrease its required frequency
+                charFrequency.put(
+                    endChar,
+                    charFrequency.get(endChar) - 1
+                );
+
+                // If its frequency becomes zero, it is completely matched
+                if (charFrequency.get(endChar) == 0) {
+                    matched++;
+                }
+            }
+
+            // If all distinct pattern characters are matched,
+            // the current window contains a permutation
+            if (matched == requiredMatches) {
+                return true;
+            }
+
+            // Shrink the window when it reaches the pattern length
+            if (windowEnd >= pattern.length() - 1) {
+
+                char startChar = str.charAt(windowStart);
+
+                // Move the window's starting position forward
+                windowStart++;
+
+                // Restore the frequency of the outgoing character
+                if (charFrequency.containsKey(startChar)) {
+
+                    // If its frequency was zero, it was completely matched
+                    if (charFrequency.get(startChar) == 0) {
+                        matched--;
+                    }
+
+                    // Increase its frequency because it leaves the window
+                    charFrequency.put(
+                        startChar,
+                        charFrequency.get(startChar) + 1
+                    );
+                }
+            }
+        }
+
+        return false; // No permutation was found
+    }
+
+    public static void main(String[] args) {
+
+        System.out.println(findPermutation("oidbcaf", "abc"));     // true
+        System.out.println(findPermutation("odicf", "dc"));        // false
+        System.out.println(findPermutation("bcdxabcdy", "bcdxabcdy")); // true
+        System.out.println(findPermutation("aaacb", "abc"));      // true
+    }
+}
+```
+
+### Output
+
+```text
+true
+false
+true
+true
+```
+
+### Example Explanation
+
+**Input:** `str = "oidbcaf", pattern = "abc"`
+
+- The substring `"bca"` is a permutation of `"abc"`.
+- Output = `true`.
+
+**Input:** `str = "odicf", pattern = "dc"`
+
+- No substring of length 2 is a permutation of `"dc"`.
+- Output = `false`.
+
+**Input:** `str = "bcdxabcdy", pattern = "bcdxabcdy"`
+
+- The entire string is equal to the pattern, so it is also a permutation.
+- Output = `true`.
+
+**Input:** `str = "aaacb", pattern = "abc"`
+
+- The substring `"acb"` is a permutation of `"abc"`.
+- Output = `true`.
+
+### Complexity Analysis
+
+Let:
+- `N` = length of the input string.
+- `M` = length of the pattern.
+
+- **Time Complexity:** `O(N + M)` — Building the frequency map takes O(M), and processing the string takes O(N) average time.
+- **Space Complexity:** `O(M)` — The HashMap stores at most M distinct pattern characters.
+
+### Remember
+
+- Use a **HashMap** to store pattern character frequencies.
+- The sliding window size must equal the pattern length.
+- `matched` counts how many distinct characters have reached their required frequency.
+- When `matched == charFrequency.size()`, a permutation is found.
+- Restore the frequency of the character that leaves the window.
+- This is a **fixed-size sliding window** problem.
+
+
+
+## 11. String Anagrams (Hard)
+
+**Problem:** [LeetCode - Find All Anagrams in a String](https://leetcode.com/problems/find-all-anagrams-in-a-string/)
+
+### Problem Statement
+
+Given a string and a pattern, **find all anagrams of the pattern in the given string**.
+
+An anagram is a rearrangement of the characters of a string.
+
+Return a list containing the **starting indices of all anagrams** of the pattern in the given string.
+
+For example, the anagrams of `"abc"` are:
+
+- `abc`
+- `acb`
+- `bac`
+- `bca`
+- `cab`
+- `cba`
+
+### Approach: Sliding Window + HashMap
+
+This problem is similar to **Permutation in a String**. The difference is that we need to find **all anagrams**, not just check whether one exists.
+
+- Create a `HashMap` to store the frequency of each character in the pattern.
+- Use a sliding window whose size is equal to the pattern length.
+- Expand the window by moving `windowEnd`.
+- If the current character exists in the HashMap, decrease its frequency.
+- When a character's frequency becomes zero, increase `matched`.
+- If `matched` equals the number of distinct characters in the pattern, add `windowStart` to the result list.
+- Once the window reaches the pattern length, remove the leftmost character and restore its frequency if it belongs to the pattern.
+- Return the list of starting indices.
+
+### Java Solution
+
+```java
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class StringAnagrams {
+
+    public static List<Integer> findStringAnagrams(
+            String str, String pattern) {
+
+        int windowStart = 0; // Starting index of the window
+        int matched = 0;     // Number of completely matched characters
+
+        // Stores the frequency of each character in the pattern
+        Map<Character, Integer> charFrequency = new HashMap<>();
+
+        // Build the frequency map for the pattern
+        for (int i = 0; i < pattern.length(); i++) {
+
+            char ch = pattern.charAt(i);
+
+            // Increase the character's frequency
+            charFrequency.put(
+                ch,
+                charFrequency.getOrDefault(ch, 0) + 1
+            );
+        }
+
+        // Stores the starting indices of all anagrams
+        List<Integer> resultIndices = new ArrayList<>();
+
+        // Number of distinct characters in the pattern
+        int requiredMatches = charFrequency.size();
+
+        // Expand the sliding window
+        for (int windowEnd = 0; windowEnd < str.length(); windowEnd++) {
+
+            char endChar = str.charAt(windowEnd); // Current character
+
+            // Check if the character belongs to the pattern
+            if (charFrequency.containsKey(endChar)) {
+
+                // Decrease its required frequency
+                charFrequency.put(
+                    endChar,
+                    charFrequency.get(endChar) - 1
+                );
+
+                // If frequency becomes zero, the character is matched
+                if (charFrequency.get(endChar) == 0) {
+                    matched++;
+                }
+            }
+
+            // If all distinct pattern characters are matched,
+            // we have found an anagram
+            if (matched == requiredMatches) {
+                resultIndices.add(windowStart);
+            }
+
+            // Shrink the window when it reaches pattern length
+            if (windowEnd >= pattern.length() - 1) {
+
+                char startChar = str.charAt(windowStart);
+
+                // Move the starting position forward
+                windowStart++;
+
+                // Restore the frequency of the outgoing character
+                if (charFrequency.containsKey(startChar)) {
+
+                    // If frequency was zero, it was completely matched
+                    if (charFrequency.get(startChar) == 0) {
+                        matched--;
+                    }
+
+                    // Increase its frequency because it leaves the window
+                    charFrequency.put(
+                        startChar,
+                        charFrequency.get(startChar) + 1
+                    );
+                }
+            }
+        }
+
+        return resultIndices; // Return all anagram starting indices
+    }
+
+    public static void main(String[] args) {
+
+        System.out.println(findStringAnagrams("ppqp", "pq")); 
+        // [1, 2]
+
+        System.out.println(findStringAnagrams("abbcabc", "abc")); 
+        // [2, 3, 4]
+    }
+}
+```
+
+### Output
+
+```text
+[1, 2]
+[2, 3, 4]
+```
+
+### Example Explanation
+
+**Input:** `str = "ppqp", pattern = "pq"`
+
+- Anagrams found: `"pq"` and `"qp"`.
+- Their starting indices are `1` and `2`.
+- Output = `[1, 2]`.
+
+**Input:** `str = "abbcabc", pattern = "abc"`
+
+- Anagrams found: `"bca"`, `"cab"`, and `"abc"`.
+- Their starting indices are `2`, `3`, and `4`.
+- Output = `[2, 3, 4]`.
+
+### Complexity Analysis
+
+Let:
+- `N` = length of the input string.
+- `M` = length of the pattern.
+
+- **Time Complexity:** `O(N + M)` — Building the frequency map takes O(M), and processing the string takes O(N) average time.
+- **Space Complexity:** `O(M + N)` — The HashMap requires O(M) space, and the result list can require O(N) space in the worst case.
+
+### Remember
+
+- Use a **HashMap** to store pattern character frequencies.
+- The sliding window size must equal the pattern length.
+- `matched` tracks how many distinct pattern characters are completely matched.
+- When `matched == charFrequency.size()`, add `windowStart` to the result.
+- Restore the frequency of the character leaving the window.
+- Unlike **Permutation in a String**, store every matching starting index instead of returning immediately.
+- This is a **fixed-size sliding window** problem.
+
+
+
+
+## 12. Smallest Window containing Substring (Hard)
+
+**Problem:** [LeetCode - Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)
+
+### Problem Statement
+
+Given a string and a pattern, find the **smallest substring** in the given string that contains **all characters of the pattern**, including their required frequencies.
+
+The substring can contain additional characters. It does not need to be a permutation of the pattern.
+
+### Approach: Sliding Window + HashMap
+
+- Create a `HashMap` to store the frequency of each character in the pattern.
+- Use `windowStart` and `windowEnd` to maintain a variable-size sliding window.
+- Expand the window by moving `windowEnd`.
+- If the current character belongs to the pattern, decrease its frequency.
+- If its frequency is greater than or equal to zero after decreasing, increase `matched`.
+- When `matched == pattern.length()`, all required characters are present.
+- Now shrink the window from the left to find the smallest valid substring.
+- Before shrinking, update the minimum length and starting index.
+- If a character leaving the window has frequency zero, decrease `matched` because a required character is no longer available.
+- Continue until the window becomes invalid.
+
+**Important:** We count every required character, including duplicates. For example, if the pattern is `"AABC"`, the window must contain at least two `A`s, one `B`, and one `C`.
+
+### Java Solution
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class MinimumWindowSubstring {
+
+    public static String findSubstring(String str, String pattern) {
+
+        int windowStart = 0;             // Starting index of the window
+        int matched = 0;                 // Number of matched characters
+        int substrStart = 0;             // Starting index of smallest substring
+        int minLength = Integer.MAX_VALUE; // Smallest window length found
+
+        // Stores the frequency of each character in the pattern
+        Map<Character, Integer> charFrequency = new HashMap<>();
+
+        // Build the frequency map for the pattern
+        for (int i = 0; i < pattern.length(); i++) {
+
+            char ch = pattern.charAt(i);
+
+            // Increase the character's frequency
+            charFrequency.put(
+                ch,
+                charFrequency.getOrDefault(ch, 0) + 1
+            );
+        }
+
+        // Expand the sliding window
+        for (int windowEnd = 0; windowEnd < str.length(); windowEnd++) {
+
+            char endChar = str.charAt(windowEnd); // Current character
+
+            // Check if the character belongs to the pattern
+            if (charFrequency.containsKey(endChar)) {
+
+                // Decrease its required frequency
+                charFrequency.put(
+                    endChar,
+                    charFrequency.get(endChar) - 1
+                );
+
+                // Count this character only if it was still required
+                if (charFrequency.get(endChar) >= 0) {
+                    matched++;
+                }
+            }
+
+            // When all pattern characters are matched, shrink the window
+            while (matched == pattern.length()) {
+
+                // Calculate the current window length
+                int windowLength = windowEnd - windowStart + 1;
+
+                // Update the smallest substring found so far
+                if (windowLength < minLength) {
+                    minLength = windowLength;
+                    substrStart = windowStart;
+                }
+
+                char startChar = str.charAt(windowStart);
+
+                // Move the window's starting position forward
+                windowStart++;
+
+                // Restore the frequency of the outgoing character
+                if (charFrequency.containsKey(startChar)) {
+
+                    // If frequency is zero, a required character is lost
+                    if (charFrequency.get(startChar) == 0) {
+                        matched--;
+                    }
+
+                    // Increase its frequency because it leaves the window
+                    charFrequency.put(
+                        startChar,
+                        charFrequency.get(startChar) + 1
+                    );
+                }
+            }
+        }
+
+        // If no valid substring was found, return an empty string
+        if (minLength == Integer.MAX_VALUE) {
+            return "";
+        }
+
+        // Return the smallest substring found
+        return str.substring(substrStart, substrStart + minLength);
+    }
+
+    public static void main(String[] args) {
+
+        System.out.println(findSubstring("aabdec", "abc"));
+        // abdec
+
+        System.out.println(findSubstring("abdbca", "abc"));
+        // bca
+
+        System.out.println(findSubstring("adcad", "abc"));
+        // ""
+    }
+}
+```
+
+### Output
+
+```text
+abdec
+bca
+
+```
+
+### Example Explanation
+
+**Input:** `str = "aabdec", pattern = "abc"`
+
+- The smallest substring containing `a`, `b`, and `c` is `"abdec"`.
+- Output = `"abdec"`.
+
+**Input:** `str = "abdbca", pattern = "abc"`
+
+- The smallest substring containing all required characters is `"bca"`.
+- Output = `"bca"`.
+
+**Input:** `str = "adcad", pattern = "abc"`
+
+- The string does not contain the required character `b`.
+- No valid substring exists.
+- Output = `""`.
+
+### Complexity Analysis
+
+Let:
+- `N` = length of the input string.
+- `M` = length of the pattern.
+
+- **Time Complexity:** `O(N + M)` — Building the frequency map takes O(M). Each character enters and leaves the sliding window at most once, giving O(N) average time.
+- **Space Complexity:** `O(M)` auxiliary space for the HashMap. The returned substring can require up to O(N) additional space.
+
+### Remember
+
+- Use a **HashMap** to store pattern character frequencies.
+- `matched` counts the total number of required characters matched, including duplicates.
+- When `matched == pattern.length()`, the window contains all required characters.
+- Shrink the window while it remains valid.
+- Update the minimum length before shrinking.
+- If a required character is lost, decrease `matched`.
+- This is a **variable-size sliding window** problem.
+
+
+
+## 13. Words Concatenation (Hard)
+
+**Problem:** [LeetCode - Substring with Concatenation of All Words](https://leetcode.com/problems/substring-with-concatenation-of-all-words/)
+
+### Problem Statement
+
+Given a string and an array of words, find all starting indices of substrings that are a **concatenation of all the given words exactly once**, without any overlapping of words.
+
+All words are guaranteed to have the same length.
+
+### Approach: Sliding Window + HashMap
+
+- Create a `HashMap` called `wordFrequency` to store the frequency of each word.
+- Calculate:
+  - `wordCount` = total number of words.
+  - `wordLength` = length of each word.
+  - `totalLength` = total length of all words combined.
+- Start checking the string from every possible starting index.
+- For each starting index, create another HashMap called `wordsSeen`.
+- Extract words of length `wordLength` from the string.
+- Check whether each extracted word exists in `wordFrequency`.
+- If a word is not present, stop checking that starting index.
+- If a word appears more times than its required frequency, stop checking.
+- If all words are matched exactly, add the starting index to the result list.
+
+### Java Solution
+
+```java
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class WordsConcatenation {
+
+    public static List<Integer> findWordConcatenation(
+            String str, String[] words) {
+
+        List<Integer> resultIndices = new ArrayList<>();
+
+        // Handle empty words or empty word strings
+        if (words.length == 0 || words[0].length() == 0) {
+            return resultIndices;
+        }
+
+        // Stores the frequency of each word
+        Map<String, Integer> wordFrequency = new HashMap<>();
+
+        // Build the frequency map
+        for (String word : words) {
+
+            // Increase the frequency of each word
+            wordFrequency.put(
+                word,
+                wordFrequency.getOrDefault(word, 0) + 1
+            );
+        }
+
+        int wordCount = words.length;       // Total number of words
+        int wordLength = words[0].length(); // Length of each word
+        int totalLength = wordCount * wordLength; // Total substring length
+
+        // Check every possible starting index
+        for (int i = 0; i <= str.length() - totalLength; i++) {
+
+            // Stores the words found from the current starting index
+            Map<String, Integer> wordsSeen = new HashMap<>();
+
+            // Try to match all the given words
+            for (int j = 0; j < wordCount; j++) {
+
+                // Calculate the starting index of the next word
+                int nextWordIndex = i + j * wordLength;
+
+                // Extract the next word from the string
+                String word = str.substring(
+                    nextWordIndex,
+                    nextWordIndex + wordLength
+                );
+
+                // If the word is not required, stop checking this index
+                if (!wordFrequency.containsKey(word)) {
+                    break;
+                }
+
+                // Increase the frequency of the word we have seen
+                wordsSeen.put(
+                    word,
+                    wordsSeen.getOrDefault(word, 0) + 1
+                );
+
+                // Stop if this word appears more times than required
+                if (wordsSeen.get(word) > wordFrequency.get(word)) {
+                    break;
+                }
+
+                // If all words are matched, store the starting index
+                if (j + 1 == wordCount) {
+                    resultIndices.add(i);
+                }
+            }
+        }
+
+        return resultIndices; // Return all matching starting indices
+    }
+
+    public static void main(String[] args) {
+
+        System.out.println(
+            findWordConcatenation(
+                "catfoxcat",
+                new String[]{"cat", "fox"}
+            )
+        ); // [0, 3]
+
+        System.out.println(
+            findWordConcatenation(
+                "catcatfoxfox",
+                new String[]{"cat", "fox"}
+            )
+        ); // [3]
+    }
+}
+```
+
+### Output
+
+```text
+[0, 3]
+[3]
+```
+
+### Example Explanation
+
+**Input:** `str = "catfoxcat", words = ["cat", "fox"]`
+
+- Required concatenation length = `3 + 3 = 6`.
+- `"catfox"` contains `"cat"` and `"fox"` exactly once.
+- `"foxcat"` also contains both words exactly once.
+- Starting indices = `[0, 3]`.
+
+**Input:** `str = "catcatfoxfox", words = ["cat", "fox"]`
+
+- `"catfox"` is the only valid concatenation.
+- Starting index = `3`.
+- Output = `[3]`.
+
+### Complexity Analysis
+
+Let:
+- `N` = length of the input string.
+- `M` = total number of words.
+- `Len` = length of each word.
+
+- **Time Complexity:** `O(N * M * Len)` — We check possible starting indices, and for each one, extract and compare up to M words. String extraction and HashMap operations take O(Len) and O(1) average time respectively.
+- **Space Complexity:** `O(M + N)` — The two HashMaps store up to M word entries, and the result list can require O(N) space in the worst case.
+
+### Remember
+
+- Use a **HashMap** to store the required frequency of every word.
+- Use another **HashMap** to count the words found.
+- All words have the same length.
+- Extract words using `wordLength`.
+- Stop if a word is missing or its frequency exceeds the required frequency.
+- Add the starting index only when all words are matched exactly.
+- This is a **fixed-size window with word-by-word matching** problem.
+
