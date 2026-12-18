@@ -135,3 +135,125 @@ public double[] findAvgOfSubarrays(int[] arr, int k) {
 - Remove the outgoing element.
 - Move the start pointer forward.
 
+
+
+## 2. Maximum Sum Subarray of Size K (Easy)
+
+**Problem:** Given an array of positive numbers and a positive number K, find the maximum sum of any contiguous subarray of size K.
+
+**LeetCode:** https://leetcode.com/problems/largest-subarray-length-k/
+
+### Brute Force Approach
+
+Calculate the sum of every possible subarray of size K and return the maximum sum.
+
+### Java Code
+
+```java
+public int maxSubarrayOfSizeK(int[] arr, int k) {
+
+    int maxSum = 0;
+    int windowSum = 0;
+
+    // Traverse all possible starting positions
+    for (int i = 0; i <= arr.length - k; i++) {
+
+        // Calculate current window sum
+        windowSum = 0;
+
+        for (int j = i; j < i + k; j++) {
+            windowSum += arr[j];
+        }
+
+        // Update maximum sum
+        maxSum = Math.max(maxSum, windowSum);
+    }
+
+    return maxSum;
+}
+```
+
+### Example
+
+```java
+int[] arr = {2, 1, 5, 1, 3, 2};
+int k = 3;
+
+// Output: 9
+// Subarray: [5, 1, 3]
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(N * K) – For every starting position, we calculate the sum of K elements.
+- **Auxiliary Space:** O(1) – Only a few variables are used.
+
+### Remember
+
+- Outer loop → Selects the starting index.
+- Inner loop → Calculates sum of K elements.
+- Math.max() → Finds the maximum sum.
+- Sliding Window can optimize this approach to O(N).
+
+## Sliding Window Approach 
+
+**Approach:** Maintain a running sum of the current window. Add the next element and subtract the element going out of the window.
+
+### Java Code
+
+```java
+public int maxSubarrayOfSizeK(int[] arr, int k) {
+
+    int maxSum = 0;
+    int windowSum = 0;
+    int windowStart = 0;
+
+    // Traverse the array
+    for (int windowEnd = 0; windowEnd < arr.length; windowEnd++) {
+
+        // Add the next element
+        windowSum += arr[windowEnd];
+
+        // Check if window size reaches K
+        if (windowEnd >= k - 1) {
+
+            // Update maximum sum
+            maxSum = Math.max(maxSum, windowSum);
+
+            // Remove the outgoing element
+            windowSum -= arr[windowStart];
+
+            // Slide the window forward
+            windowStart++;
+        }
+    }
+
+    return maxSum;
+}
+```
+
+### Example
+
+```java
+int[] arr1 = {2, 1, 5, 1, 3, 2};
+System.out.println(maxSubarrayOfSizeK(arr1, 3));
+// Output: 9
+
+int[] arr2 = {2, 3, 4, 1, 5};
+System.out.println(maxSubarrayOfSizeK(arr2, 2));
+// Output: 7
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(N) – Each element is added and removed at most once.
+- **Auxiliary Space:** O(1) – Only a few variables are used.
+
+### Remember
+
+- Add the next element to windowSum.
+- When window size reaches K, update maxSum.
+- Subtract the outgoing element.
+- Increment windowStart to slide the window.
+- Optimizes Brute Force from O(N * K) to O(N).
+
