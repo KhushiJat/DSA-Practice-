@@ -56,9 +56,6 @@ Array: [1, 3, 2, 6, -1, 4, 1, 8, 2], K=5
 # Brute force Algorithm -
 
 
-public class Main {
-    public static void main(String[] args) {
-
         int[] arr = {1, 3, 2, 6, -1, 4, 1, 8, 2};
         int k = 5;
 
@@ -75,39 +72,66 @@ public class Main {
             System.out.println(average);
         }
     }
-}
 
 # Time complexity: 
 Since for every element of the input array, we are calculating the sum of its next K elements, the time complexity of the above algorithm will be O(N*K) where N is the number of elements in the input array.
 
-## Sliding Window -
 
-public double[] findAvgOfSubarrays(int[] arr, int k) 
-{
-// Create an array to store the avg of all windows
-double[] ans = new double[arr.length-k+1];
-// Stores the sum of curr window
-int sum=0;
-// Starting index of window
-int start=0;
-// Index to store averages in answer array
-int index=0;
-// Traverse the array using end pointer
-for(int end=0; end<arr.length; end++){
-// Add current element to window sum
-sum += arr[end];
-// Check whether window size has reached k
-if(end > k-1) {
-// Calculate avg & store it in answer array
-ans[index++] = (double) sum/k;
-// Remove the element which is going out of window
-sum -= arr[start];
-// Move the starting pointer forward
-start++;
-}
-}
-// Return the array containing all window avg
-return ans;
-}
+## Sliding Window Approach
 
-## Time Complexity : O(N)
+**Approach:** Maintain a running sum of the current window. Add the new element and remove the element going out of the window.
+
+### Java Code
+
+```java
+public double[] findAvgOfSubarrays(int[] arr, int k) {
+
+    // Store averages of all windows
+    double[] ans = new double[arr.length - k + 1];
+
+    // Sum of current window
+    int sum = 0;
+
+    // Starting index of window
+    int start = 0;
+
+    // Index for answer array
+    int index = 0;
+
+    // Traverse using end pointer
+    for (int end = 0; end < arr.length; end++) {
+
+        // Add current element
+        sum += arr[end];
+
+        // Check if window size reaches k
+        if (end >= k - 1) {
+
+            // Calculate and store average
+            ans[index++] = (double) sum / k;
+
+            // Remove outgoing element
+            sum -= arr[start];
+
+            // Slide window forward
+            start++;
+        }
+    }
+
+    return ans;
+}
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(N) – Each element is added and removed once.
+- **Space Complexity:** O(N-K+1) – To store the output array.
+- **Auxiliary Space:** O(1) – Only a few variables are used.
+
+### Remember
+
+- Add the new element to the sum.
+- When window size becomes K, calculate average.
+- Remove the outgoing element.
+- Move the start pointer forward.
+
