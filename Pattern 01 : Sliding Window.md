@@ -45,6 +45,8 @@ Look for keywords:
 - Each element is processed efficiently.
 - Usually improves brute-force O(n²) to O(n).
 
+## Problems -
+
 ## (1) Find Averages of Sub Arrays -
 
 https://leetcode.com/problems/maximum-average-subarray-i/
