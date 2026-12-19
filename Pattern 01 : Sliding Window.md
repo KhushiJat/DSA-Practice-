@@ -86,41 +86,25 @@ Since for every element of the input array, we are calculating the sum of its ne
 ### Java Code
 
 ```java
-public double[] findAvgOfSubarrays(int[] arr, int k) {
+class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int n = nums.length;
+        double[] ans = new double[n-k+1];
+        int start = 0;
+        int sum = 0;
+        int maxSum = Integer.MIN_VALUE;
 
-    // Store averages of all windows
-    double[] ans = new double[arr.length - k + 1];
+        for(int end=0; end<n; end++) {
+            sum += nums[end];
 
-    // Sum of current window
-    int sum = 0;
-
-    // Starting index of window
-    int start = 0;
-
-    // Index for answer array
-    int index = 0;
-
-    // Traverse using end pointer
-    for (int end = 0; end < arr.length; end++) {
-
-        // Add current element
-        sum += arr[end];
-
-        // Check if window size reaches k
-        if (end >= k - 1) {
-
-            // Calculate and store average
-            ans[index++] = (double) sum / k;
-
-            // Remove outgoing element
-            sum -= arr[start];
-
-            // Slide window forward
-            start++;
+            if(end >= k-1) {
+                maxSum = Math.max(maxSum, sum);
+                sum -= nums[start];
+                start++;
+            }
         }
+        return (double) maxSum/k;
     }
-
-    return ans;
 }
 ```
 
