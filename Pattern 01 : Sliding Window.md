@@ -947,40 +947,31 @@ Find the **length of the longest contiguous subarray** containing all `1`s after
 public class MaxConsecutiveOnes {
 
     public static int lengthOfLongestSubstring(int[] arr, int k) {
-
-        int windowStart = 0;       // Starting index of the window
-        int maxLength = 0;         // Longest valid window length
-        int maxOnesCount = 0;      // Maximum number of ones seen so far
-
-        // Expand the sliding window one element at a time
-        for (int windowEnd = 0; windowEnd < arr.length; windowEnd++) {
-
-            // If the current element is 1, increase the ones count
-            if (arr[windowEnd] == 1) {
-                maxOnesCount++;
-            }
-
-            // Calculate the current window size
-            int windowSize = windowEnd - windowStart + 1;
-
-            // Calculate the number of zeros that need replacement
-            int zerosToReplace = windowSize - maxOnesCount;
-
-            // If zeros exceed k, shrink the window
-            if (zerosToReplace > k) {
-
-                // Move the window's starting position forward
-                windowStart++;
-            }
-
-            // Update the longest window length
-            maxLength = Math.max(
-                maxLength,
-                windowEnd - windowStart + 1
-            );
+      int start=0;
+      int maxOneCount=0;
+      int maxLength=0;
+      for(int end=0; end<n; end++) {
+        if(arr[end] == 1) {
+          maxOneCount++;
         }
-
-        return maxLength; // Return the longest subarray length
+        // current window size
+        int size = end-start+1;
+        // Calculate the no. of zeros that replaces
+        int zeroReplace = size-maxOneCount;
+        // If zeros > k , shrink window
+        while(zeroReplace > k) {
+          if(arr[start] == 1) {
+          maxOneCount--;
+          start++;
+        }
+        // Update longest window length
+        maxLength = Math.max(maxLength, end-start+1);
+        // Relocate zeros after shrinking 
+        size = end-start+1;
+        zeroReplace = size-maxOneCount;
+        }
+      }
+       return maxLength;
     }
 
     public static void main(String[] args) {
