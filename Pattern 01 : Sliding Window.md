@@ -1057,96 +1057,68 @@ For example, `"abc"` has six permutations:
 ### Java Solution
 
 ```java
+
 import java.util.HashMap;
-import java.util.Map;
 
-public class PermutationInString {
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
 
-    public static boolean findPermutation(String str, String pattern) {
+        int start = 0;
+        int matched = 0;
 
-        int windowStart = 0; // Starting index of the sliding window
-        int matched = 0;     // Number of characters completely matched
+        // Store frequency of pattern (s1)
+        HashMap<Character, Integer> map = new HashMap<>();
 
-        // Stores the frequency of each character in the pattern
-        Map<Character, Integer> charFrequency = new HashMap<>();
-
-        // Build the frequency map for the pattern
-        for (int i = 0; i < pattern.length(); i++) {
-
-            char ch = pattern.charAt(i);
-
-            // Increase the character's frequency
-            charFrequency.put(
-                ch,
-                charFrequency.getOrDefault(ch, 0) + 1
-            );
+        for(int i = 0; i < s1.length(); i++) {
+            char ch = s1.charAt(i);
+            map.put(ch, map.getOrDefault(ch, 0) + 1);
         }
 
-        // Number of distinct characters in the pattern
-        int requiredMatches = charFrequency.size();
+        // Total distinct characters required
+        int reqMatched = map.size();
 
-        // Expand the sliding window
-        for (int windowEnd = 0; windowEnd < str.length(); windowEnd++) {
+        // Sliding window over s2
+        for(int end = 0; end < s2.length(); end++) {
 
-            char endChar = str.charAt(windowEnd); // Current character
+            char endChar = s2.charAt(end);
 
-            // Check if the character belongs to the pattern
-            if (charFrequency.containsKey(endChar)) {
+            // Decrease frequency of matching character
+            if(map.containsKey(endChar)) {
 
-                // Decrease its required frequency
-                charFrequency.put(
-                    endChar,
-                    charFrequency.get(endChar) - 1
-                );
+                map.put(endChar, map.get(endChar) - 1);
 
-                // If its frequency becomes zero, it is completely matched
-                if (charFrequency.get(endChar) == 0) {
+                if(map.get(endChar) == 0) {
                     matched++;
                 }
             }
 
-            // If all distinct pattern characters are matched,
-            // the current window contains a permutation
-            if (matched == requiredMatches) {
+            // All distinct characters matched
+            if(matched == reqMatched) {
                 return true;
             }
 
-            // Shrink the window when it reaches the pattern length
-            if (windowEnd >= pattern.length() - 1) {
+            // Maintain window size == s1.length()
+            if(end >= s1.length() - 1) {
 
-                char startChar = str.charAt(windowStart);
+                char startChar = s2.charAt(start);
+                start++;
 
-                // Move the window's starting position forward
-                windowStart++;
+                // Restore frequency of outgoing character
+                if(map.containsKey(startChar)) {
 
-                // Restore the frequency of the outgoing character
-                if (charFrequency.containsKey(startChar)) {
-
-                    // If its frequency was zero, it was completely matched
-                    if (charFrequency.get(startChar) == 0) {
+                    if(map.get(startChar) == 0) {
                         matched--;
                     }
 
-                    // Increase its frequency because it leaves the window
-                    charFrequency.put(
-                        startChar,
-                        charFrequency.get(startChar) + 1
-                    );
+                    map.put(startChar, map.get(startChar) + 1);
                 }
             }
         }
 
-        return false; // No permutation was found
-    }
-
-    public static void main(String[] args) {
-
-        System.out.println(findPermutation("oidbcaf", "abc"));     // true
-        System.out.println(findPermutation("odicf", "dc"));        // false
-        System.out.println(findPermutation("bcdxabcdy", "bcdxabcdy")); // true
-        System.out.println(findPermutation("aaacb", "abc"));      // true
+        return false;
     }
 }
+
 ```
 
 ### Output
