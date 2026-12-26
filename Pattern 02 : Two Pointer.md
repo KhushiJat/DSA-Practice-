@@ -532,38 +532,6 @@ Length: 2
 Input: nums = [2, 3, 3, 3, 6, 9, 9]
 ```
 
-Initially:
-
-```text
-i = 1
-nextNonDuplicate = 1
-```
-
-| Current number | Previous unique number | Action |
-|---|---|---|
-| 3 | 2 | Different → Place 3 |
-| 3 | 3 | Same → Skip |
-| 3 | 3 | Same → Skip |
-| 6 | 3 | Different → Place 6 |
-| 9 | 6 | Different → Place 9 |
-| 9 | 9 | Same → Skip |
-
-After processing:
-
-```text
-Original array: [2, 3, 3, 3, 6, 9, 9]
-
-Modified array: [2, 3, 6, 9, 6, 9, 9]
-
-Unique elements: [2, 3, 6, 9]
-
-Returned length: 4
-```
-
-**Note:** Only the first `k` elements matter. Values beyond that position do not need to be removed or changed.
-
----
-
 ## Complexity Analysis
 
 - **Time Complexity:** O(N) — We traverse the array only once.
@@ -597,81 +565,22 @@ Returned length: 4
 
 ## Two Pointers Solution
 
-We use the **Same Direction Two Pointers** technique.
-
-- `i` → Iterates through the entire array.
-- `nextElement` → Tracks the position where the next element that is not equal to `key` should be placed.
-
-### Approach
-
-1. Initialize `nextElement = 0`.
-2. Traverse the array using `i`.
-3. If the current element is not equal to `key`:
-   - Copy it to `arr[nextElement]`.
-   - Increment `nextElement`.
-4. If the current element equals `key`, skip it.
-5. Return `nextElement` as the new length.
-
 ### Java Code
 
 ```java
-public class Main {
-
-    public static int removeElement(int[] arr, int key) {
-
-        // Pointer to the position of the next element
-        // that is not equal to the key
-        int nextElement = 0;
-
-        // Traverse the entire array
-        for (int i = 0; i < arr.length; i++) {
-
-            // Check whether the current element is not equal to key
-            if (arr[i] != key) {
-
-                // Copy the valid element to the next available position
-                arr[nextElement] = arr[i];
-
-                // Move the position pointer forward
-                nextElement++;
+class Solution {
+    public int removeElement(int[] nums, int val) {
+        int n = nums.length;
+        int slow = 0;
+        for(int fast=0; fast<n; fast++) {
+            if(nums[fast] != val) {
+                int temp = nums[slow];
+                nums[slow] = nums[fast];
+                nums[fast] = temp;
+                slow++;
             }
         }
-
-        // Return the count of elements that are not equal to key
-        return nextElement;
-    }
-
-    public static void main(String[] args) {
-
-        // First example
-        int[] arr1 = {3, 2, 3, 6, 3, 10, 9, 3};
-
-        // Remove all occurrences of 3
-        int k1 = removeElement(arr1, 3);
-
-        // Print the new length
-        System.out.println("Length: " + k1);
-
-        // Print only the first k1 elements
-        for (int i = 0; i < k1; i++) {
-            System.out.print(arr1[i] + " ");
-        }
-
-        System.out.println();
-
-        // Second example
-        int[] arr2 = {2, 11, 2, 2, 1};
-
-        // Remove all occurrences of 2
-        int k2 = removeElement(arr2, 2);
-
-        // Print the new length
-        System.out.println("Length: " + k2);
-
-        // Print only the first k2 elements
-        for (int i = 0; i < k2; i++) {
-            System.out.print(arr2[i] + " ");
-        }
+        return slow;
     }
 }
 ```
@@ -683,51 +592,6 @@ Length: 4
 2 6 10 9
 Length: 2
 11 1
-```
-
----
-
-## Example Explanation
-
-**Example 1:**
-
-```text
-Input: arr = [3, 2, 3, 6, 3, 10, 9, 3]
-key = 3
-```
-
-Initially:
-
-```text
-nextElement = 0
-```
-
-We traverse the array and copy only elements that are not equal to `3`.
-
-| Current element | Action | Updated valid portion |
-|---|---|---|
-| 3 | Skip | [] |
-| 2 | Place at index 0 | [2] |
-| 3 | Skip | [2] |
-| 6 | Place at index 1 | [2, 6] |
-| 3 | Skip | [2, 6] |
-| 10 | Place at index 2 | [2, 6, 10] |
-| 9 | Place at index 3 | [2, 6, 10, 9] |
-| 3 | Skip | [2, 6, 10, 9] |
-
-Final result:
-
-```text
-Original array: [3, 2, 3, 6, 3, 10, 9, 3]
-
-Modified array: [2, 6, 10, 9, 3, 10, 9, 3]
-
-Valid elements: [2, 6, 10, 9]
-
-Returned length: 4
-```
-
-**Note:** Only the first `k` elements are important. The remaining positions can contain any values.
 
 ---
 
