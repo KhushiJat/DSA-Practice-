@@ -594,14 +594,14 @@ Length: 2
 11 1
 
 ---
-
-## Complexity Analysis
+```
+### Complexity Analysis
 
 - **Time Complexity:** O(N) — We traverse the array only once.
 - **Space Complexity:** O(1) — We modify the original array using one position pointer. No extra array or data structure is used.
 
 ---
-
+```
 ## Remember
 
 - This problem uses the **Same Direction Two Pointers** technique.
@@ -615,7 +615,7 @@ Length: 2
 - The solution works in O(N) time and O(1) extra space.
 
 
-
+```
 
 # 4. Squaring a Sorted Array (Easy)
 
@@ -651,80 +651,27 @@ Since the array is sorted, the largest square will always be at one of the two e
 ### Java Code
 
 ```java
-import java.util.Arrays;
-
-public class Main {
-
-    public static int[] makeSquares(int[] arr) {
-
-        // Get the length of the input array
-        int n = arr.length;
-
-        // Create a new array to store the sorted squares
-        int[] squares = new int[n];
-
-        // Initialize the left pointer at the beginning
+class Solution {
+    public int[] sortedSquares(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n];
         int left = 0;
+        int right = n-1;
+        int index = n-1;
 
-        // Initialize the right pointer at the end
-        int right = n - 1;
-
-        // Start filling the result array from the last index
-        int highestSquareIndex = n - 1;
-
-        // Continue until the two pointers cross
-        while (left <= right) {
-
-            // Calculate the square of the left element
-            int leftSquare = arr[left] * arr[left];
-
-            // Calculate the square of the right element
-            int rightSquare = arr[right] * arr[right];
-
-            // Check whether the left square is larger
-            if (leftSquare > rightSquare) {
-
-                // Place the larger square at the current highest index
-                squares[highestSquareIndex] = leftSquare;
-
-                // Move the left pointer forward
+        while(left <= right) {
+            int leftSquare = nums[left] * nums[left];
+            int rightSquare = nums[right] * nums[right];
+            if(leftSquare > rightSquare) {
+                res[index] = leftSquare;
                 left++;
             } else {
-
-                // Place the larger or equal square at the current highest index
-                squares[highestSquareIndex] = rightSquare;
-
-                // Move the right pointer backward
+                res[index] = rightSquare;
                 right--;
             }
-
-            // Move to the previous position in the result array
-            highestSquareIndex--;
+            index--;
         }
-
-        // Return the array containing sorted squares
-        return squares;
-    }
-
-    public static void main(String[] args) {
-
-        // First example
-        int[] arr1 = {-2, -1, 0, 2, 3};
-
-        // Generate the sorted squares
-        int[] result1 = makeSquares(arr1);
-
-        // Print the result
-        System.out.println(Arrays.toString(result1));
-
-        // Second example
-        int[] arr2 = {-3, -1, 0, 1, 2};
-
-        // Generate the sorted squares
-        int[] result2 = makeSquares(arr2);
-
-        // Print the result
-        System.out.println(Arrays.toString(result2));
+        return res;
     }
 }
 ```
