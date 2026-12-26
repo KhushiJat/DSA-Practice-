@@ -497,73 +497,18 @@ We use two pointers:
 ### Java Code
 
 ```java
-public class Main {
-
-    public static int removeDuplicates(int[] nums) {
-
-        // Handle an empty array
-        if (nums.length == 0) {
-            return 0;
+class Solution {
+    public int removeDuplicates(int[] nums) {
+        int n = nums.length;
+        int slow = 0;
+        for(int fast=1; fast<n; fast++) {
+            if(nums[fast] != nums[slow]) {
+                slow++;
+                nums[slow] = nums[fast];
+            } 
+        
         }
-
-        // Pointer to iterate through the array
-        int i = 1;
-
-        // Position where the next unique number should be placed
-        int nextNonDuplicate = 1;
-
-        // Traverse the array from the second element
-        while (i < nums.length) {
-
-            // Compare current number with the previous unique number
-            if (nums[nextNonDuplicate - 1] != nums[i]) {
-
-                // Copy the new unique number to its correct position
-                nums[nextNonDuplicate] = nums[i];
-
-                // Move the unique-number position forward
-                nextNonDuplicate++;
-            }
-
-            // Move to the next element
-            i++;
-        }
-
-        // Return the count of unique elements
-        return nextNonDuplicate;
-    }
-
-    public static void main(String[] args) {
-
-        // First example
-        int[] nums1 = {2, 3, 3, 3, 6, 9, 9};
-
-        // Remove duplicates and get the unique element count
-        int k1 = removeDuplicates(nums1);
-
-        // Print the number of unique elements
-        System.out.println("Length: " + k1);
-
-        // Print only the first k1 elements
-        for (int i = 0; i < k1; i++) {
-            System.out.print(nums1[i] + " ");
-        }
-
-        System.out.println();
-
-        // Second example
-        int[] nums2 = {2, 2, 2, 11};
-
-        // Remove duplicates and get the unique element count
-        int k2 = removeDuplicates(nums2);
-
-        // Print the number of unique elements
-        System.out.println("Length: " + k2);
-
-        // Print only the first k2 elements
-        for (int i = 0; i < k2; i++) {
-            System.out.print(nums2[i] + " ");
-        }
+        return slow + 1;
     }
 }
 ```
