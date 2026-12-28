@@ -1162,70 +1162,35 @@ We can solve this problem in these steps:
 ### Java Solution 1: Count All Valid Triplets
 
 ```java
-import java.util.*; // Imports utility classes, including Arrays.
+class Solution {
+    public int threeSumSmaller(int[] nums, int target) {
 
-public class Main { // Defines the Main class.
+        Arrays.sort(nums);
 
-    public static int tripletWithSmallerSum(int[] arr, int target) { // Counts triplets whose sum is smaller than the target.
+        int count = 0;
 
-        Arrays.sort(arr); // Sorts the array in ascending order.
+        for(int i = 0; i < nums.length - 2; i++) {
 
-        int count = 0; // Stores the total number of valid triplets.
+            int left = i + 1;
+            int right = nums.length - 1;
 
-        for (int i = 0; i < arr.length - 2; i++) { // Selects each number as the first number of a triplet.
+            while(left < right) {
 
-            count += searchPair(arr, target - arr[i], i); // Counts valid pairs for the current first number.
-        }
+                int sum = nums[i] + nums[left] + nums[right];
 
-        return count; // Returns the total number of valid triplets.
-    }
+                if(sum < target) {
 
-    private static int searchPair(int[] arr, int targetSum, int first) { // Counts pairs whose sum is smaller than targetSum.
+                    count += right - left;
 
-        int count = 0; // Stores the number of valid pairs for the fixed first number.
-
-        int start = first + 1; // Initializes the left pointer after the first number.
-
-        int end = arr.length - 1; // Initializes the right pointer at the last index.
-
-        while (start < end) { // Continues while the two pointers have not crossed.
-
-            if (arr[start] + arr[end] < targetSum) { // Checks whether the current pair creates a valid triplet.
-
-                count += end - start; // Counts all pairs using arr[start] and any element from start+1 through end.
-
-                start++; // Moves the left pointer forward to search for more valid pairs.
-
-            } else { // Runs when the current pair sum is greater than or equal to targetSum.
-
-                end--; // Moves the right pointer backward to find a smaller pair sum.
+                    left++;
+                }
+                else {
+                    right--;
+                }
             }
         }
 
-        return count; // Returns the number of valid pairs for this first number.
-    }
-
-    public static void main(String[] args) { // Main method: program execution starts here.
-
-        int[] arr1 = {-1, 0, 2, 3}; // Creates the first input array.
-
-        System.out.println(tripletWithSmallerSum(arr1, 3)); // Counts triplets whose sum is smaller than 3.
-
-        int[] arr2 = {-1, 4, 2, 1, 3}; // Creates the second input array.
-
-        System.out.println(tripletWithSmallerSum(arr2, 5)); // Counts triplets whose sum is smaller than 5.
-
-        int[] arr3 = {-2, 0, 1, 3}; // Creates the third input array.
-
-        System.out.println(tripletWithSmallerSum(arr3, 2)); // Counts triplets whose sum is smaller than 2.
-
-        int[] arr4 = {}; // Creates an empty array.
-
-        System.out.println(tripletWithSmallerSum(arr4, 0)); // Prints zero because there are not enough elements.
-
-        int[] arr5 = {0}; // Creates an array containing only one element.
-
-        System.out.println(tripletWithSmallerSum(arr5, 0)); // Prints zero because a triplet cannot be formed.
+        return count;
     }
 }
 ```
