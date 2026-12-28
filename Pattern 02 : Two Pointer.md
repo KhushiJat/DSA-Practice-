@@ -778,72 +778,50 @@ We can solve this problem in these steps:
 ### Java Solution
 
 ```java
-import java.util.*; // Imports utility classes, including Arrays and List.
-
-public class Main { // Defines the Main class.
-
-    public static List<List<Integer>> searchTriplets(int[] arr) { // Finds all unique triplets whose sum is zero.
-
-        Arrays.sort(arr); // Sorts the array so duplicate numbers become adjacent.
-
-        List<List<Integer>> triplets = new ArrayList<>(); // Stores all unique triplets.
-
-        for (int i = 0; i < arr.length; i++) { // Selects each number as the first number of a triplet.
-
-            if (i > 0 && arr[i] == arr[i - 1]) { // Checks whether the current number is a duplicate.
-                continue; // Skips duplicate numbers to avoid repeated triplets.
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        List<List<Integer> list = new ArrayList<>();
+        int n = nums.length;
+        // sort arr
+        Arrays.sort(nums);
+        // fix the 1st element for 3 sum
+        for(int i=0; i<n-2; i++) {
+            // skip duplicate first element
+            if(i>0 && nums[i] == nums[i-1]) {
+                continue;
             }
+            // use two pointer
+            left = i+1;
+            right = n-1;
+            while(left < right) {
+                int sum = nums[i] + nums[left] + nums[right];
+                // found 3 sum
+                if(sum == 0) {
+                    ans.add(Arrays.asList(nums[i], nums[left], nums[right]));
 
-            searchPair(arr, -arr[i], i + 1, triplets); // Searches for two numbers whose sum is the negative of arr[i].
-        }
-
-        return triplets; // Returns all unique triplets.
-    }
-
-    private static void searchPair(int[] arr, int targetSum, int start, List<List<Integer>> triplets) { // Finds a pair with the required sum.
-
-        int end = arr.length - 1; // Starts the second pointer at the last index.
-
-        while (start < end) { // Continues while the two pointers have not crossed.
-
-            int currentSum = arr[start] + arr[end]; // Calculates the sum of the two pointer values.
-
-            if (currentSum == targetSum) { // Checks whether the pair has the required sum.
-
-                triplets.add(Arrays.asList(-targetSum, arr[start], arr[end])); // Stores the triplet whose total is zero.
-
-                start++; // Moves the left pointer forward.
-                end--; // Moves the right pointer backward.
-
-                while (start < end && arr[start] == arr[start - 1]) { // Checks for duplicate values at the left pointer.
-                    start++; // Skips duplicate left-side values.
+                    // skip duplicate left variable
+                    while(left < right && nums[left] == nums[left+1]) {
+                        left++;
+                    }
+                    // skip duplicate right variable
+                    while(left < right && nums[right] == nums[right-1]) {
+                        right--;
+                    }
+                    // move both pointer
+                    left++;
+                    right--;
                 }
-
-                while (start < end && arr[end] == arr[end + 1]) { // Checks for duplicate values at the right pointer.
-                    end--; // Skips duplicate right-side values.
+                // sum is too small
+                else if(sum < 0) {
+                    left++;
+                } 
+                else {
+                    right--;
                 }
-
-            } else if (currentSum < targetSum) { // Checks whether the current pair sum is too small.
-
-                start++; // Moves left forward to increase the sum.
-
-            } else { // Runs when the current pair sum is too large.
-
-                end--; // Moves right backward to decrease the sum.
             }
         }
     }
-
-    public static void main(String[] args) { // Main method: program execution starts here.
-
-        int[] arr1 = {-3, 0, 1, 2, -1, 1, -2}; // Creates the first unsorted input array.
-
-        System.out.println(searchTriplets(arr1)); // Finds and prints all unique triplets for the first array.
-
-        int[] arr2 = {-5, 2, -1, -2, 3}; // Creates the second unsorted input array.
-
-        System.out.println(searchTriplets(arr2)); // Finds and prints all unique triplets for the second array.
-    }
+    return ans;
 }
 ```
 
