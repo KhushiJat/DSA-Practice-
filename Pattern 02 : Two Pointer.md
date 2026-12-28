@@ -1499,59 +1499,33 @@ For every valid window, we can generate all valid subarrays ending at the curren
 ### Java Solution
 
 ```java
-import java.util.*; // Imports utility classes, including List and ArrayList.
-
-public class Main { // Defines the Main class.
-
-    public static List<List<Integer>> findSubarrays(int[] arr, int target) { // Finds all contiguous subarrays with product smaller than target.
-
-        List<List<Integer>> result = new ArrayList<>(); // Stores all valid subarrays.
-
-        if (target <= 1) { // Checks whether the target is 1 or smaller.
-            return result; // Returns an empty list because all array elements are positive integers.
+class Solution {
+    public int numSubarrayProductLessThanK(int[] nums, int k) {
+    // Using Sliding window + two pointer - 
+        if(k <= 1) {
+            return 0;
         }
 
-        int product = 1; // Stores the product of the current sliding window.
+        int start = 0;
+        int product = 1;
+        int count = 0;
 
-        int start = 0; // Initializes the starting index of the sliding window.
+        for(int end = 0; end < nums.length; end++) {
 
-        for (int end = 0; end < arr.length; end++) { // Expands the window by moving the end pointer.
+            // Add current element to product
+            product *= nums[end];
 
-            product *= arr[end]; // Includes the current element in the window product.
-
-            while (product >= target && start <= end) { // Shrinks the window while its product is not smaller than target.
-
-                product /= arr[start]; // Removes the leftmost element from the current product.
-
-                start++; // Moves the start pointer forward.
+            // Shrink window if product >= k
+            while(product >= k) {
+                product /= nums[start];
+                start++;
             }
 
-            List<Integer> tempList = new ArrayList<>(); // Temporarily stores each subarray ending at the current end index.
-
-            for (int i = end; i >= start; i--) { // Moves backward from end to start to generate valid subarrays.
-
-                tempList.add(0, arr[i]); // Adds the current element at the beginning to maintain original order.
-
-                result.add(new ArrayList<>(tempList)); // Adds a separate copy of the current subarray to the result.
-            }
+            // Count valid subarrays
+            count += end - start + 1;
         }
 
-        return result; // Returns all valid contiguous subarrays.
-    }
-
-    public static void main(String[] args) { // Main method: program execution starts here.
-
-        int[] arr1 = {2, 5, 3, 10}; // Creates the first input array.
-
-        System.out.println(findSubarrays(arr1, 30)); // Finds subarrays whose product is smaller than 30.
-
-        int[] arr2 = {8, 2, 6, 5}; // Creates the second input array.
-
-        System.out.println(findSubarrays(arr2, 50)); // Finds subarrays whose product is smaller than 50.
-
-        int[] arr3 = {10, 5, 2, 6}; // Creates the third input array.
-
-        System.out.println(findSubarrays(arr3, 100)); // Finds subarrays whose product is smaller than 100.
+        return count;
     }
 }
 ```
