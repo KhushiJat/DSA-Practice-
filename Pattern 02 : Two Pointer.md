@@ -948,79 +948,31 @@ We can solve this problem in these steps:
 ### Java Solution
 
 ```java
-import java.util.*; // Imports utility classes, including Arrays.
+class Solution {
+    public int threeSumClosest(int[] nums, int target) {
+        Arrays.sort(nums);
+        int closestSum = nums[0]+nums[1]+nums[2];
+        for(int i=0; i<nums.length-2; i++){
+            int left = i+1;
+            int right = nums.length-1;
 
-public class Main { // Defines the Main class.
+            while(left<right){
+                int sum = nums[i]+nums[left]+nums[right];
 
-    public static int tripletSumCloseToTarget(int[] arr, int targetSum) { // Finds the triplet sum closest to the target.
-
-        if (arr.length < 3) { // Checks whether the array contains fewer than three elements.
-            throw new IllegalArgumentException("Array must contain at least three elements."); // Reports invalid input.
-        }
-
-        Arrays.sort(arr); // Sorts the array so the two-pointer technique can be used.
-
-        int closestSum = arr[0] + arr[1] + arr[2]; // Initializes the closest sum using the first three elements.
-
-        for (int i = 0; i < arr.length - 2; i++) { // Fixes one number and searches for the other two.
-
-            int start = i + 1; // Initializes the left pointer after the fixed number.
-
-            int end = arr.length - 1; // Initializes the right pointer at the last index.
-
-            while (start < end) { // Continues while the two pointers have not crossed.
-
-                int currentSum = arr[i] + arr[start] + arr[end]; // Calculates the sum of the current triplet.
-
-                int currentDifference = Math.abs(targetSum - currentSum); // Calculates the absolute difference from the target.
-
-                int closestDifference = Math.abs(targetSum - closestSum); // Calculates the current best absolute difference.
-
-                if (currentDifference < closestDifference) { // Checks whether the current triplet is closer to the target.
-
-                    closestSum = currentSum; // Updates the closest sum.
-
-                } else if (currentDifference == closestDifference && currentSum < closestSum) { // Checks whether both are equally close but the current sum is smaller.
-
-                    closestSum = currentSum; // Chooses the smaller sum as required by the tie-break rule.
+                if(Math.abs(target-sum)<Math.abs(target-closestSum)){
+                    closestSum = sum;
                 }
 
-                if (currentSum == targetSum) { // Checks whether an exact target sum has been found.
-
-                    return currentSum; // Returns immediately because no sum can be closer.
-                }
-
-                if (currentSum < targetSum) { // Checks whether the current sum is smaller than the target.
-
-                    start++; // Moves the left pointer forward to increase the sum.
-
-                } else { // Runs when the current sum is greater than the target.
-
-                    end--; // Moves the right pointer backward to decrease the sum.
+                if(sum<target){
+                    left++;
+                } else if(sum>target){
+                    right--;
+                } else {
+                    return sum;
                 }
             }
         }
-
-        return closestSum; // Returns the closest triplet sum found.
-    }
-
-    public static void main(String[] args) { // Main method: program execution starts here.
-
-        int[] arr1 = {-2, 0, 1, 2}; // Creates the first input array.
-
-        System.out.println(tripletSumCloseToTarget(arr1, 2)); // Finds and prints the closest sum to target 2.
-
-        int[] arr2 = {-3, -1, 1, 2}; // Creates the second input array.
-
-        System.out.println(tripletSumCloseToTarget(arr2, 1)); // Finds and prints the closest sum to target 1.
-
-        int[] arr3 = {1, 0, 1, 1}; // Creates the third input array.
-
-        System.out.println(tripletSumCloseToTarget(arr3, 100)); // Finds and prints the closest sum to target 100.
-
-        int[] arr4 = {-1, 2, 1, -4}; // Creates the fourth input array.
-
-        System.out.println(tripletSumCloseToTarget(arr4, 1)); // Finds and prints the closest sum to target 1.
+        return closestSum;
     }
 }
 ```
