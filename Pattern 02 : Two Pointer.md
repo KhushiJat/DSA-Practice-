@@ -2086,104 +2086,62 @@ We repeat this process for both strings.
 ### Java Solution
 
 ```java
-public class Main {
+class Solution {
+    public boolean backspaceCompare(String s, String t) {
 
-    // This method finds the next valid character after applying backspaces
-    public static int getNextChar(String str, int index) {
+        int i = s.length() - 1;
+        int j = t.length() - 1;
 
-        // Count how many characters must be skipped because of backspaces
-        int backspaceCount = 0;
+        int skipS = 0;
+        int skipT = 0;
 
-        // Move from right to left through the string
-        while (index >= 0) {
+        while (i >= 0 || j >= 0) {
 
-            // If the current character is '#', we found a backspace
-            if (str.charAt(index) == '#') {
-
-                // Increase the number of characters that must be skipped
-                backspaceCount++;
-
-            } else if (backspaceCount > 0) {
-
-                // Skip this normal character because a backspace removes it
-                backspaceCount--;
-
-            } else {
-
-                // Found a valid character that should not be removed
-                break;
+            // Handle backspaces in s
+            while (i >= 0) {
+                if (s.charAt(i) == '#') {
+                    skipS++;
+                    i--;
+                }
+                else if (skipS > 0) {
+                    skipS--;
+                    i--;
+                }
+                else {
+                    break;
+                }
             }
 
-            // Move to the previous character
-            index--;
-        }
-
-        // Return the index of the next valid character
-        // It returns -1 if no valid character remains
-        return index;
-    }
-
-    // This method checks whether two strings are equal after backspaces
-    public static boolean backspaceCompare(String str1, String str2) {
-
-        // Pointer for the last character of the first string
-        int pointerOne = str1.length() - 1;
-
-        // Pointer for the last character of the second string
-        int pointerTwo = str2.length() - 1;
-
-        // Continue while at least one pointer has characters remaining
-        while (pointerOne >= 0 || pointerTwo >= 0) {
-
-            // Find the next valid character in the first string
-            int i = getNextChar(str1, pointerOne);
-
-            // Find the next valid character in the second string
-            int j = getNextChar(str2, pointerTwo);
-
-            // If both strings have no valid characters left, they are equal
-            if (i < 0 && j < 0) {
-                return true;
+            // Handle backspaces in t
+            while (j >= 0) {
+                if (t.charAt(j) == '#') {
+                    skipT++;
+                    j--;
+                }
+                else if (skipT > 0) {
+                    skipT--;
+                    j--;
+                }
+                else {
+                    break;
+                }
             }
 
-            // If only one string has a valid character left, they are different
-            if (i < 0 || j < 0) {
+            // Compare valid characters
+            if (i >= 0 && j >= 0) {
+                if (s.charAt(i) != t.charAt(j)) {
+                    return false;
+                }
+            }
+            else if (i >= 0 || j >= 0) {
                 return false;
             }
 
-            // Compare the two valid characters
-            if (str1.charAt(i) != str2.charAt(j)) {
-                return false;
-            }
-
-            // Move the first pointer before its compared character
-            pointerOne = i - 1;
-
-            // Move the second pointer before its compared character
-            pointerTwo = j - 1;
+            i--;
+            j--;
         }
 
-        // If all characters matched, the strings are equal
         return true;
-    }
-
-    public static void main(String[] args) {
-
-        // Example 1
-        System.out.println(backspaceCompare("xy#z", "xzz#")); 
-        // Output: true
-
-        // Example 2
-        System.out.println(backspaceCompare("xy#z", "xyz#")); 
-        // Output: false
-
-        // Example 3
-        System.out.println(backspaceCompare("xp#", "xyz##")); 
-        // Output: true
-
-        // Example 4
-        System.out.println(backspaceCompare("xywrrmp", "xywrrmu#p")); 
-        // Output: true
     }
 }
 ```
